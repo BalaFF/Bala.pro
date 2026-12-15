@@ -427,7 +427,7 @@ footer{background:#fff!important;border-top:1px solid rgba(17,17,17,.1)!importan
 </div>
 </div>
 <form class="card form-card reveal" id="enquiryForm">
-<h3>Send an Enquiry</h3><p>Your details will be placed into a WhatsApp message. You will review and press Send in WhatsApp.</p>
+<h3>Send an Enquiry</h3><p>Your enquiry details will be saved and WhatsApp will open for you to review and send.</p>
 <div class="form-grid">
 <div class="field"><label for="fullName">Full Name *</label><input autocomplete="name" id="fullName" name="fullName" placeholder="Your full name" required=""/><div class="error" id="e-fullName"></div></div>
 <div class="field"><label for="businessName">Business Name *</label><input id="businessName" name="businessName" placeholder="Your business name" required=""/><div class="error" id="e-businessName"></div></div>
@@ -438,7 +438,7 @@ footer{background:#fff!important;border-top:1px solid rgba(17,17,17,.1)!importan
 </div>
 <button class="btn primary" style="margin-top:7px;width:100%" type="submit">Send Enquiry on WhatsApp <span class="icon">↗</span></button>
 <div class="form-message" id="formMessage" role="status">Opening WhatsApp with your enquiry. Please review the message and press Send.</div>
-<div class="form-note">No backend, API or database is required for this form. WhatsApp opens with a pre-filled message.</div>
+<div class="form-note">Your enquiry will be saved in Google Sheets. WhatsApp will also open for you to send the message.</div>
 </form>
 </div>
 </div>
@@ -514,16 +514,19 @@ footer{background:#fff!important;border-top:1px solid rgba(17,17,17,.1)!importan
     if(phone.value.trim() && (digits.length<7 || digits.length>15)){document.getElementById('e-phone').textContent='Please enter a valid phone number.';ok=false}
     return ok;
   }
-  form.addEventListener('submit',e=>{
+  
+  form.addEventListener('submit', e => {
     e.preventDefault();
-    if(!validate()) return;
-    const name=document.getElementById('fullName').value.trim();
-    const business=document.getElementById('businessName').value.trim();
-    const phone=document.getElementById('phone').value.trim();
-    const email=document.getElementById('email').value.trim();
-    const service=document.getElementById('service').value;
-    const message=document.getElementById('message').value.trim();
-    const text=`New Enquiry – Balasubramaniyam D
+    if (!validate()) return;
+
+    const name = document.getElementById('fullName').value.trim();
+    const business = document.getElementById('businessName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const service = document.getElementById('service').value;
+    const message = document.getElementById('message').value.trim();
+
+    const text = `New Enquiry – Balasubramaniyam D
 
 Full Name: ${name}
 Business Name: ${business}
@@ -533,9 +536,35 @@ Service Required: ${service}
 
 Message:
 ${message}`;
+
+    // Save enquiry to Google Sheets
+    const sheetData = new URLSearchParams({
+      'Full Name': name,
+      'Business Name': business,
+      'Phone Number': phone,
+      'Email ID': email,
+      'Service Enquiry': service,
+      'Message': message
+    });
+
+    fetch('https://script.google.com/macros/s/AKfycbxxCnphNTODzeWeyEqTw9-AZnpBlf8y80bWDSFbo4mQSIDfX1oZ7WzjzR69Ssok02wi/exec', {
+      method: 'POST',
+      mode: 'no-cors',
+      body: sheetData
+    }).catch(error => console.error('Google Sheets error:', error));
+
+    // Open WhatsApp
+    document.getElementById('formMessage').textContent =
+      'Your enquiry is prepared. Please review and press Send in WhatsApp.';
     document.getElementById('formMessage').classList.add('show');
-    window.open('https://wa.me/919566637107?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
+
+    window.open(
+      'https://wa.me/919566637107?text=' + encodeURIComponent(text),
+      '_blank',
+      'noopener,noreferrer'
+    );
   });
+
 })();
 </script>
 </body>
